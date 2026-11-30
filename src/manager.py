@@ -9,8 +9,11 @@ class Manager:
         self.tenants = {}
         self.transfers = []
         self.bills = []
-        self.blacklist = []
-       
+
+        # dopuszczalny zakres kwoty przelewu; ujemna kwota oznacza zwrot
+        self.min_transfer_pln = -5000.0
+        self.max_transfer_pln = 10000.0
+
         self.load_data()
 
     def load_data(self):
@@ -26,6 +29,13 @@ class Manager:
                 return False
         return True
     
+    def get_invalid_transfers(self) -> List[Transfer]:
+        """Zwraca przelewy, których kwota wykracza poza [min_transfer_pln, max_transfer_pln]."""
+        return [
+            transfer for transfer in self.transfers
+            if not (self.min_transfer_pln <= transfer.amount_pln <= self.max_transfer_pln)
+        ]
+      
     def is_tenant_blacklisted(self, name: str) -> bool:
         return any(b.name.lower() == name.lower() for b in self.blacklist)
 
