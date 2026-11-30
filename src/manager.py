@@ -9,7 +9,11 @@ class Manager:
         self.tenants = {}
         self.transfers = []
         self.bills = []
-       
+
+        # dopuszczalny zakres kwoty przelewu; ujemna kwota oznacza zwrot
+        self.min_transfer_pln = -5000.0
+        self.max_transfer_pln = 10000.0
+
         self.load_data()
 
     def load_data(self):
@@ -24,11 +28,15 @@ class Manager:
                 return False
         return True
     
+    def get_invalid_transfers(self) -> List[Transfer]:
+        """Zwraca przelewy, których kwota wykracza poza [min_transfer_pln, max_transfer_pln]."""
+        return [
+            transfer for transfer in self.transfers
+            if not (self.min_transfer_pln <= transfer.amount_pln <= self.max_transfer_pln)
+        ]
+
     def get_apartment(self, apartment_key: str) -> Apartment | None:
-        for apartment in self.apartments.values():
-            if apartment.key == apartment_key:
-                return apartment
-        return None
+        return self.apartments.get(apartment_key)
 
     def get_apartment_costs(self, apartment_key: str, year: int = None, month: int = None) -> float | None:
         if month is not None and (month < 1 or month > 12):
